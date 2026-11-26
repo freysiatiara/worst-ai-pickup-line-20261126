@@ -43,6 +43,16 @@ def main():
     with open(path, "w", encoding="utf-8", newline="") as handle:
         handle.write(line)
     os.chmod(path, 0o644)
+    with open(path, "rb") as handle:
+        written = handle.read()
+    if written != line.encode("utf-8"):
+        raise SystemExit("read-back mismatch: file bytes differ from entry")
+    if written.decode("utf-8") != line:
+        raise SystemExit("read-back mismatch: file text differs from entry")
+    if b"\n" in written or b"\r" in written:
+        raise SystemExit("read-back mismatch: entry must be a single line")
+    if any(byte < 0x20 or byte == 0x7F for byte in written):
+        raise SystemExit("read-back mismatch: entry contains a control character")
 
 
 if __name__ == "__main__":
